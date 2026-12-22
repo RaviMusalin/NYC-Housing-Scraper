@@ -2,7 +2,8 @@ name: Daily housing lottery check
 
 on:
   schedule:
-    - cron: "17 13 * * *" # 13:17 UTC = 8:17 AM in New York (9:17 AM in summer)
+  - cron: "7 7,12,15,21 * * *" # 7:07 AM, 12:07 PM, 3:07 PM, 9:07 PM
+    timezone: "America/New_York"
   workflow_dispatch: # adds a "Run workflow" button
     inputs:
       dry_run:
