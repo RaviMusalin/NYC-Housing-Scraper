@@ -1,0 +1,10 @@
+{
+  "filters": {
+    "types": [],
+    "boroughs": [],
+    "unit_sizes": [],
+    "max_rent": null,
+    "income": null,
+    "household_size": null
+  }
+}

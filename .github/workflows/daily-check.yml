@@ -1,0 +1,42 @@
+name: Daily housing lottery check
+
+on:
+  schedule:
+    - cron: "17 13 * * *" # 13:17 UTC = 8:17 AM in New York (9:17 AM in summer)
+  workflow_dispatch: # adds a "Run workflow" button
+    inputs:
+      dry_run:
+        description: "Dry run (print listings, send nothing)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # lets the job commit seen.json
+
+concurrency: daily-check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check for new lotteries
+        run: python3 check_lotteries.py ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
+          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+
+      - name: Remember what was sent
+        if: always() # one channel may have worked even if the other failed
+        run: |
+          [ -f seen.json ] || exit 0
+          git add seen.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update seen lotteries"
+          git push
